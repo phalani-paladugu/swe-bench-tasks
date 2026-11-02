@@ -1,0 +1,22 @@
+# Preserve the full GTK3, GTK4, Qt5, Tk and wx backend set. See ARM64.md.
+expat:
+  version: '2.7.3'
+  reason: Match libexpat required by the ARM GTK4, HarfBuzz and Qt5 builds.
+libexpat:
+  version: '2.7.3'
+  reason: The available GTK4 4.20.3 stack needs HarfBuzz 12.3.2, which requires libexpat >=2.7.3.
+libffi:
+  version: '3.5.2'
+  reason: GLib 2.86.4, required by the available ARM GTK4 and Graphene builds, requires libffi >=3.5.2,<3.6.
+liblzma:
+  version: '5.8.2'
+  reason: GDK-Pixbuf 2.44.5, required by GTK4 4.20.3, requires liblzma >=5.8.2.
+libsqlite:
+  version: '3.51.2'
+  reason: The Qt5 5.15.15 build compatible with the GTK4 ICU 78 stack requires libsqlite >=3.51.2.
+openssl:
+  version: '3.5.5'
+  reason: The Qt5 5.15.15 build compatible with ICU 78 requires OpenSSL >=3.5.5.
+zstd:
+  version: '1.5.7'
+  reason: The compatible Qt5, libtiff and libarchive builds require Zstandard >=1.5.7.

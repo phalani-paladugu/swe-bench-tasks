@@ -1,0 +1,10 @@
+# Additional constraints beyond the shared Python 3.9.21 ARM profile.
+libgfortran-ng:
+  version: '14.2.0'
+  reason: ARM has no 8.2.0 build; align the metapackage with the existing GCC and libgfortran5 14.2.0 runtime pins.
+libuuid:
+  version: '2.38.1'
+  reason: The x86 defaults version 1.41.5 is unavailable in the ARM conda-forge mirror; use the compatible conda-forge runtime.
+openssl:
+  version: '3.5.0'
+  reason: The available ARM cyrus-sasl 2.1.28 build requires OpenSSL >=3.5.0; this also supports the retained PyQt5 stack.
