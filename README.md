@@ -39,6 +39,66 @@ grep -l '^FROM --platform=linux/arm64 ' tasks/*/Dockerfile
 
 Other task directories may still contain only an x86 Dockerfile.
 
+## Available ARM64 tasks
+
+As of 2026-11-03, **34 tasks** have ARM64 Dockerfiles in this branch.
+Each link opens the task's Dockerfile.
+
+**Astropy (7)**
+
+- [astropy__astropy-6938](tasks/astropy__astropy-6938/Dockerfile)
+- [astropy__astropy-11693](tasks/astropy__astropy-11693/Dockerfile)
+- [astropy__astropy-13236](tasks/astropy__astropy-13236/Dockerfile)
+- [astropy__astropy-13579](tasks/astropy__astropy-13579/Dockerfile)
+- [astropy__astropy-14309](tasks/astropy__astropy-14309/Dockerfile)
+- [astropy__astropy-14369](tasks/astropy__astropy-14369/Dockerfile)
+- [astropy__astropy-14995](tasks/astropy__astropy-14995/Dockerfile)
+
+**Django (7)**
+
+- [django__django-13112](tasks/django__django-13112/Dockerfile)
+- [django__django-14855](tasks/django__django-14855/Dockerfile)
+- [django__django-15104](tasks/django__django-15104/Dockerfile)
+- [django__django-16333](tasks/django__django-16333/Dockerfile)
+- [django__django-16454](tasks/django__django-16454/Dockerfile)
+- [django__django-16485](tasks/django__django-16485/Dockerfile)
+- [django__django-16527](tasks/django__django-16527/Dockerfile)
+
+**Matplotlib (1)**
+
+- [matplotlib__matplotlib-25960](tasks/matplotlib__matplotlib-25960/Dockerfile)
+
+**Pylint (1)**
+
+- [pylint-dev__pylint-6903](tasks/pylint-dev__pylint-6903/Dockerfile)
+
+**pytest (3)**
+
+- [pytest-dev__pytest-6197](tasks/pytest-dev__pytest-6197/Dockerfile)
+- [pytest-dev__pytest-6202](tasks/pytest-dev__pytest-6202/Dockerfile)
+- [pytest-dev__pytest-10356](tasks/pytest-dev__pytest-10356/Dockerfile)
+
+**scikit-learn (1)**
+
+- [scikit-learn__scikit-learn-25973](tasks/scikit-learn__scikit-learn-25973/Dockerfile)
+
+**SymPy (14)**
+
+- [sympy__sympy-11618](tasks/sympy__sympy-11618/Dockerfile)
+- [sympy__sympy-15875](tasks/sympy__sympy-15875/Dockerfile)
+- [sympy__sympy-16450](tasks/sympy__sympy-16450/Dockerfile)
+- [sympy__sympy-16597](tasks/sympy__sympy-16597/Dockerfile)
+- [sympy__sympy-16766](tasks/sympy__sympy-16766/Dockerfile)
+- [sympy__sympy-17139](tasks/sympy__sympy-17139/Dockerfile)
+- [sympy__sympy-17630](tasks/sympy__sympy-17630/Dockerfile)
+- [sympy__sympy-18189](tasks/sympy__sympy-18189/Dockerfile)
+- [sympy__sympy-21930](tasks/sympy__sympy-21930/Dockerfile)
+- [sympy__sympy-23824](tasks/sympy__sympy-23824/Dockerfile)
+- [sympy__sympy-23950](tasks/sympy__sympy-23950/Dockerfile)
+- [sympy__sympy-24066](tasks/sympy__sympy-24066/Dockerfile)
+- [sympy__sympy-24213](tasks/sympy__sympy-24213/Dockerfile)
+- [sympy__sympy-24443](tasks/sympy__sympy-24443/Dockerfile)
+
 ## Choose the Conda source
 
 ### Arm internal mirror
