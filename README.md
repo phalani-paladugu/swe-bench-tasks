@@ -70,62 +70,82 @@ preserved during the move. `amd64` denotes x86-64 on both AMD and Intel CPUs.
 ## Available ARM64 tasks
 
 As of 2026-12-11, **34 tasks** have ARM64 Dockerfiles in this branch.
-Each link opens the task's Dockerfile.
+Task links open the ARM64 Dockerfiles; Docker Hub links open the published
+`latest` tags. On 2026-12-11, Docker Hub metadata confirmed `linux/arm64` images
+for **21 of these 34 tasks** under
+[`phalanipaladugu84963`](https://hub.docker.com/u/phalanipaladugu84963).
+For the other **13 tasks**, no public image was found in that namespace; their
+Dockerfiles are available to build locally.
 
 **Astropy (7)**
 
-- [astropy__astropy-6938](tasks/astropy__astropy-6938/arm64/Dockerfile)
-- [astropy__astropy-11693](tasks/astropy__astropy-11693/arm64/Dockerfile)
-- [astropy__astropy-13236](tasks/astropy__astropy-13236/arm64/Dockerfile)
-- [astropy__astropy-13579](tasks/astropy__astropy-13579/arm64/Dockerfile)
-- [astropy__astropy-14309](tasks/astropy__astropy-14309/arm64/Dockerfile)
-- [astropy__astropy-14369](tasks/astropy__astropy-14369/arm64/Dockerfile)
-- [astropy__astropy-14995](tasks/astropy__astropy-14995/arm64/Dockerfile)
+- [astropy__astropy-6938](tasks/astropy__astropy-6938/arm64/Dockerfile) — No public image found
+- [astropy__astropy-11693](tasks/astropy__astropy-11693/arm64/Dockerfile) — No public image found
+- [astropy__astropy-13236](tasks/astropy__astropy-13236/arm64/Dockerfile) — No public image found
+- [astropy__astropy-13579](tasks/astropy__astropy-13579/arm64/Dockerfile) — [Docker Hub (`latest`)](https://hub.docker.com/r/phalanipaladugu84963/sweb.eval.arm64.astropy_1776_astropy-13579/tags?name=latest)
+- [astropy__astropy-14309](tasks/astropy__astropy-14309/arm64/Dockerfile) — [Docker Hub (`latest`)](https://hub.docker.com/r/phalanipaladugu84963/sweb.eval.arm64.astropy_1776_astropy-14309/tags?name=latest)
+- [astropy__astropy-14369](tasks/astropy__astropy-14369/arm64/Dockerfile) — [Docker Hub (`latest`)](https://hub.docker.com/r/phalanipaladugu84963/sweb.eval.arm64.astropy_1776_astropy-14369/tags?name=latest)
+- [astropy__astropy-14995](tasks/astropy__astropy-14995/arm64/Dockerfile) — [Docker Hub (`latest`)](https://hub.docker.com/r/phalanipaladugu84963/sweb.eval.arm64.astropy_1776_astropy-14995/tags?name=latest)
 
 **Django (7)**
 
-- [django__django-13112](tasks/django__django-13112/arm64/Dockerfile)
-- [django__django-14855](tasks/django__django-14855/arm64/Dockerfile)
-- [django__django-15104](tasks/django__django-15104/arm64/Dockerfile)
-- [django__django-16333](tasks/django__django-16333/arm64/Dockerfile)
-- [django__django-16454](tasks/django__django-16454/arm64/Dockerfile)
-- [django__django-16485](tasks/django__django-16485/arm64/Dockerfile)
-- [django__django-16527](tasks/django__django-16527/arm64/Dockerfile)
+- [django__django-13112](tasks/django__django-13112/arm64/Dockerfile) — [Docker Hub (`latest`)](https://hub.docker.com/r/phalanipaladugu84963/sweb.eval.arm64.django_1776_django-13112/tags?name=latest)
+- [django__django-14855](tasks/django__django-14855/arm64/Dockerfile) — [Docker Hub (`latest`)](https://hub.docker.com/r/phalanipaladugu84963/sweb.eval.arm64.django_1776_django-14855/tags?name=latest)
+- [django__django-15104](tasks/django__django-15104/arm64/Dockerfile) — No public image found
+- [django__django-16333](tasks/django__django-16333/arm64/Dockerfile) — [Docker Hub (`latest`)](https://hub.docker.com/r/phalanipaladugu84963/sweb.eval.arm64.django_1776_django-16333/tags?name=latest)
+- [django__django-16454](tasks/django__django-16454/arm64/Dockerfile) — No public image found
+- [django__django-16485](tasks/django__django-16485/arm64/Dockerfile) — No public image found
+- [django__django-16527](tasks/django__django-16527/arm64/Dockerfile) — No public image found
 
 **Matplotlib (1)**
 
-- [matplotlib__matplotlib-25960](tasks/matplotlib__matplotlib-25960/arm64/Dockerfile)
+- [matplotlib__matplotlib-25960](tasks/matplotlib__matplotlib-25960/arm64/Dockerfile) — [Docker Hub (`latest`)](https://hub.docker.com/r/phalanipaladugu84963/sweb.eval.arm64.matplotlib_1776_matplotlib-25960/tags?name=latest)
 
 **Pylint (1)**
 
-- [pylint-dev__pylint-6903](tasks/pylint-dev__pylint-6903/arm64/Dockerfile)
+- [pylint-dev__pylint-6903](tasks/pylint-dev__pylint-6903/arm64/Dockerfile) — [Docker Hub (`latest`)](https://hub.docker.com/r/phalanipaladugu84963/sweb.eval.arm64.pylint-dev_1776_pylint-6903/tags?name=latest)
 
 **pytest (3)**
 
-- [pytest-dev__pytest-6197](tasks/pytest-dev__pytest-6197/arm64/Dockerfile)
-- [pytest-dev__pytest-6202](tasks/pytest-dev__pytest-6202/arm64/Dockerfile)
-- [pytest-dev__pytest-10356](tasks/pytest-dev__pytest-10356/arm64/Dockerfile)
+- [pytest-dev__pytest-6197](tasks/pytest-dev__pytest-6197/arm64/Dockerfile) — [Docker Hub (`latest`)](https://hub.docker.com/r/phalanipaladugu84963/sweb.eval.arm64.pytest-dev_1776_pytest-6197/tags?name=latest)
+- [pytest-dev__pytest-6202](tasks/pytest-dev__pytest-6202/arm64/Dockerfile) — [Docker Hub (`latest`)](https://hub.docker.com/r/phalanipaladugu84963/sweb.eval.arm64.pytest-dev_1776_pytest-6202/tags?name=latest)
+- [pytest-dev__pytest-10356](tasks/pytest-dev__pytest-10356/arm64/Dockerfile) — [Docker Hub (`latest`)](https://hub.docker.com/r/phalanipaladugu84963/sweb.eval.arm64.pytest-dev_1776_pytest-10356/tags?name=latest)
 
 **scikit-learn (1)**
 
-- [scikit-learn__scikit-learn-25973](tasks/scikit-learn__scikit-learn-25973/arm64/Dockerfile)
+- [scikit-learn__scikit-learn-25973](tasks/scikit-learn__scikit-learn-25973/arm64/Dockerfile) — [Docker Hub (`latest`)](https://hub.docker.com/r/phalanipaladugu84963/sweb.eval.arm64.scikit-learn_1776_scikit-learn-25973/tags?name=latest)
 
 **SymPy (14)**
 
-- [sympy__sympy-11618](tasks/sympy__sympy-11618/arm64/Dockerfile)
-- [sympy__sympy-15875](tasks/sympy__sympy-15875/arm64/Dockerfile)
-- [sympy__sympy-16450](tasks/sympy__sympy-16450/arm64/Dockerfile)
-- [sympy__sympy-16597](tasks/sympy__sympy-16597/arm64/Dockerfile)
-- [sympy__sympy-16766](tasks/sympy__sympy-16766/arm64/Dockerfile)
-- [sympy__sympy-17139](tasks/sympy__sympy-17139/arm64/Dockerfile)
-- [sympy__sympy-17630](tasks/sympy__sympy-17630/arm64/Dockerfile)
-- [sympy__sympy-18189](tasks/sympy__sympy-18189/arm64/Dockerfile)
-- [sympy__sympy-21930](tasks/sympy__sympy-21930/arm64/Dockerfile)
-- [sympy__sympy-23824](tasks/sympy__sympy-23824/arm64/Dockerfile)
-- [sympy__sympy-23950](tasks/sympy__sympy-23950/arm64/Dockerfile)
-- [sympy__sympy-24066](tasks/sympy__sympy-24066/arm64/Dockerfile)
-- [sympy__sympy-24213](tasks/sympy__sympy-24213/arm64/Dockerfile)
-- [sympy__sympy-24443](tasks/sympy__sympy-24443/arm64/Dockerfile)
+- [sympy__sympy-11618](tasks/sympy__sympy-11618/arm64/Dockerfile) — No public image found
+- [sympy__sympy-15875](tasks/sympy__sympy-15875/arm64/Dockerfile) — [Docker Hub (`latest`)](https://hub.docker.com/r/phalanipaladugu84963/sweb.eval.arm64.sympy_1776_sympy-15875/tags?name=latest)
+- [sympy__sympy-16450](tasks/sympy__sympy-16450/arm64/Dockerfile) — [Docker Hub (`latest`)](https://hub.docker.com/r/phalanipaladugu84963/sweb.eval.arm64.sympy_1776_sympy-16450/tags?name=latest)
+- [sympy__sympy-16597](tasks/sympy__sympy-16597/arm64/Dockerfile) — [Docker Hub (`latest`)](https://hub.docker.com/r/phalanipaladugu84963/sweb.eval.arm64.sympy_1776_sympy-16597/tags?name=latest)
+- [sympy__sympy-16766](tasks/sympy__sympy-16766/arm64/Dockerfile) — [Docker Hub (`latest`)](https://hub.docker.com/r/phalanipaladugu84963/sweb.eval.arm64.sympy_1776_sympy-16766/tags?name=latest)
+- [sympy__sympy-17139](tasks/sympy__sympy-17139/arm64/Dockerfile) — [Docker Hub (`latest`)](https://hub.docker.com/r/phalanipaladugu84963/sweb.eval.arm64.sympy_1776_sympy-17139/tags?name=latest)
+- [sympy__sympy-17630](tasks/sympy__sympy-17630/arm64/Dockerfile) — [Docker Hub (`latest`)](https://hub.docker.com/r/phalanipaladugu84963/sweb.eval.arm64.sympy_1776_sympy-17630/tags?name=latest)
+- [sympy__sympy-18189](tasks/sympy__sympy-18189/arm64/Dockerfile) — [Docker Hub (`latest`)](https://hub.docker.com/r/phalanipaladugu84963/sweb.eval.arm64.sympy_1776_sympy-18189/tags?name=latest)
+- [sympy__sympy-21930](tasks/sympy__sympy-21930/arm64/Dockerfile) — [Docker Hub (`latest`)](https://hub.docker.com/r/phalanipaladugu84963/sweb.eval.arm64.sympy_1776_sympy-21930/tags?name=latest)
+- [sympy__sympy-23824](tasks/sympy__sympy-23824/arm64/Dockerfile) — No public image found
+- [sympy__sympy-23950](tasks/sympy__sympy-23950/arm64/Dockerfile) — No public image found
+- [sympy__sympy-24066](tasks/sympy__sympy-24066/arm64/Dockerfile) — No public image found
+- [sympy__sympy-24213](tasks/sympy__sympy-24213/arm64/Dockerfile) — No public image found
+- [sympy__sympy-24443](tasks/sympy__sympy-24443/arm64/Dockerfile) — No public image found
+
+## Pull a published ARM64 image
+
+For a task with a Docker Hub link above, pull its published image directly:
+
+```bash
+task=astropy__astropy-14995
+image="docker.io/phalanipaladugu84963/sweb.eval.arm64.${task//__/_1776_}:latest"
+docker pull --platform linux/arm64 "$image"
+```
+
+Use Bash for the `__` to `_1776_` substitution, which maps task IDs to Docker Hub
+repository names. Configure your evaluation runner to use this image reference.
+The `latest` tag can change; use an image digest (`@sha256:...`) when you need to
+reuse an exact published image.
 
 ## Choose the Conda source
 
