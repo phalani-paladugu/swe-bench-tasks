@@ -22,95 +22,123 @@ cd swe-bench-tasks
 docker buildx version
 ```
 
-For tasks already converted to ARM64:
+## Task layout
+
+Each task has explicit architecture folders. Shared benchmark inputs stay at the
+root so both architectures use the same problem, patches and tests:
+
+```text
+tasks/<task_id>/
+├── task.yaml
+├── problem_statement.md
+├── hints.md                  # when present
+├── gold.patch
+├── test.patch
+├── tests.json
+├── eval.sh
+├── amd64/
+│   ├── Dockerfile
+│   └── environment.yml      # when present
+└── arm64/                   # only when an ARM64 recipe is available
+    ├── Dockerfile
+    ├── environment.yml
+    ├── native-versions.yml  # when present
+    └── README.md            # task-specific notes, when present
+```
 
 | File under `tasks/<task_id>/` | Purpose |
 | --- | --- |
-| `Dockerfile` | Standalone ARM64 build instructions, including dependency pins |
-| `Dockerfile.amd` | Original x86 Dockerfile |
-| `environment.arm64.yml` | Saved ARM64 Conda and pip pins used by the generator |
-| `native-versions.arm64.yml` / `ARM64.md`, when present | Native version overrides / task-specific notes |
+| `arm64/Dockerfile` | Standalone ARM64 build instructions, including dependency pins |
+| `amd64/Dockerfile` | Original x86-64 build instructions |
+| `arm64/environment.yml` | Saved ARM64 Conda and pip pins used by the generator |
+| `amd64/environment.yml` | Original x86-64 environment snapshot, when available |
+| `arm64/native-versions.yml` / `arm64/README.md` | Optional native version overrides / task-specific notes |
 
-List the ARM64 Dockerfiles already available in your checkout:
+All 2,519 tasks have an AMD64 recipe; 34 also have an ARM64 recipe. List the
+available ARM64 Dockerfiles:
 
 ```bash
-grep -l '^FROM --platform=linux/arm64 ' tasks/*/Dockerfile
+ls tasks/*/arm64/Dockerfile
 ```
 
-Other task directories may still contain only an x86 Dockerfile.
+The former root-level `Dockerfile`, `Dockerfile.amd`, `environment.yml`,
+`environment.arm64.yml`, and `native-versions.arm64.yml` paths have moved to the
+folders above. Specify the architecture's Dockerfile explicitly when building;
+there is no default root-level Dockerfile. The recipes and dependency pins were
+preserved during the move. `amd64` denotes x86-64 on both AMD and Intel CPUs.
 
 ## Available ARM64 tasks
 
-As of 2026-11-03, **34 tasks** have ARM64 Dockerfiles in this branch.
+As of 2026-12-11, **34 tasks** have ARM64 Dockerfiles in this branch.
 Each link opens the task's Dockerfile.
 
 **Astropy (7)**
 
-- [astropy__astropy-6938](tasks/astropy__astropy-6938/Dockerfile)
-- [astropy__astropy-11693](tasks/astropy__astropy-11693/Dockerfile)
-- [astropy__astropy-13236](tasks/astropy__astropy-13236/Dockerfile)
-- [astropy__astropy-13579](tasks/astropy__astropy-13579/Dockerfile)
-- [astropy__astropy-14309](tasks/astropy__astropy-14309/Dockerfile)
-- [astropy__astropy-14369](tasks/astropy__astropy-14369/Dockerfile)
-- [astropy__astropy-14995](tasks/astropy__astropy-14995/Dockerfile)
+- [astropy__astropy-6938](tasks/astropy__astropy-6938/arm64/Dockerfile)
+- [astropy__astropy-11693](tasks/astropy__astropy-11693/arm64/Dockerfile)
+- [astropy__astropy-13236](tasks/astropy__astropy-13236/arm64/Dockerfile)
+- [astropy__astropy-13579](tasks/astropy__astropy-13579/arm64/Dockerfile)
+- [astropy__astropy-14309](tasks/astropy__astropy-14309/arm64/Dockerfile)
+- [astropy__astropy-14369](tasks/astropy__astropy-14369/arm64/Dockerfile)
+- [astropy__astropy-14995](tasks/astropy__astropy-14995/arm64/Dockerfile)
 
 **Django (7)**
 
-- [django__django-13112](tasks/django__django-13112/Dockerfile)
-- [django__django-14855](tasks/django__django-14855/Dockerfile)
-- [django__django-15104](tasks/django__django-15104/Dockerfile)
-- [django__django-16333](tasks/django__django-16333/Dockerfile)
-- [django__django-16454](tasks/django__django-16454/Dockerfile)
-- [django__django-16485](tasks/django__django-16485/Dockerfile)
-- [django__django-16527](tasks/django__django-16527/Dockerfile)
+- [django__django-13112](tasks/django__django-13112/arm64/Dockerfile)
+- [django__django-14855](tasks/django__django-14855/arm64/Dockerfile)
+- [django__django-15104](tasks/django__django-15104/arm64/Dockerfile)
+- [django__django-16333](tasks/django__django-16333/arm64/Dockerfile)
+- [django__django-16454](tasks/django__django-16454/arm64/Dockerfile)
+- [django__django-16485](tasks/django__django-16485/arm64/Dockerfile)
+- [django__django-16527](tasks/django__django-16527/arm64/Dockerfile)
 
 **Matplotlib (1)**
 
-- [matplotlib__matplotlib-25960](tasks/matplotlib__matplotlib-25960/Dockerfile)
+- [matplotlib__matplotlib-25960](tasks/matplotlib__matplotlib-25960/arm64/Dockerfile)
 
 **Pylint (1)**
 
-- [pylint-dev__pylint-6903](tasks/pylint-dev__pylint-6903/Dockerfile)
+- [pylint-dev__pylint-6903](tasks/pylint-dev__pylint-6903/arm64/Dockerfile)
 
 **pytest (3)**
 
-- [pytest-dev__pytest-6197](tasks/pytest-dev__pytest-6197/Dockerfile)
-- [pytest-dev__pytest-6202](tasks/pytest-dev__pytest-6202/Dockerfile)
-- [pytest-dev__pytest-10356](tasks/pytest-dev__pytest-10356/Dockerfile)
+- [pytest-dev__pytest-6197](tasks/pytest-dev__pytest-6197/arm64/Dockerfile)
+- [pytest-dev__pytest-6202](tasks/pytest-dev__pytest-6202/arm64/Dockerfile)
+- [pytest-dev__pytest-10356](tasks/pytest-dev__pytest-10356/arm64/Dockerfile)
 
 **scikit-learn (1)**
 
-- [scikit-learn__scikit-learn-25973](tasks/scikit-learn__scikit-learn-25973/Dockerfile)
+- [scikit-learn__scikit-learn-25973](tasks/scikit-learn__scikit-learn-25973/arm64/Dockerfile)
 
 **SymPy (14)**
 
-- [sympy__sympy-11618](tasks/sympy__sympy-11618/Dockerfile)
-- [sympy__sympy-15875](tasks/sympy__sympy-15875/Dockerfile)
-- [sympy__sympy-16450](tasks/sympy__sympy-16450/Dockerfile)
-- [sympy__sympy-16597](tasks/sympy__sympy-16597/Dockerfile)
-- [sympy__sympy-16766](tasks/sympy__sympy-16766/Dockerfile)
-- [sympy__sympy-17139](tasks/sympy__sympy-17139/Dockerfile)
-- [sympy__sympy-17630](tasks/sympy__sympy-17630/Dockerfile)
-- [sympy__sympy-18189](tasks/sympy__sympy-18189/Dockerfile)
-- [sympy__sympy-21930](tasks/sympy__sympy-21930/Dockerfile)
-- [sympy__sympy-23824](tasks/sympy__sympy-23824/Dockerfile)
-- [sympy__sympy-23950](tasks/sympy__sympy-23950/Dockerfile)
-- [sympy__sympy-24066](tasks/sympy__sympy-24066/Dockerfile)
-- [sympy__sympy-24213](tasks/sympy__sympy-24213/Dockerfile)
-- [sympy__sympy-24443](tasks/sympy__sympy-24443/Dockerfile)
+- [sympy__sympy-11618](tasks/sympy__sympy-11618/arm64/Dockerfile)
+- [sympy__sympy-15875](tasks/sympy__sympy-15875/arm64/Dockerfile)
+- [sympy__sympy-16450](tasks/sympy__sympy-16450/arm64/Dockerfile)
+- [sympy__sympy-16597](tasks/sympy__sympy-16597/arm64/Dockerfile)
+- [sympy__sympy-16766](tasks/sympy__sympy-16766/arm64/Dockerfile)
+- [sympy__sympy-17139](tasks/sympy__sympy-17139/arm64/Dockerfile)
+- [sympy__sympy-17630](tasks/sympy__sympy-17630/arm64/Dockerfile)
+- [sympy__sympy-18189](tasks/sympy__sympy-18189/arm64/Dockerfile)
+- [sympy__sympy-21930](tasks/sympy__sympy-21930/arm64/Dockerfile)
+- [sympy__sympy-23824](tasks/sympy__sympy-23824/arm64/Dockerfile)
+- [sympy__sympy-23950](tasks/sympy__sympy-23950/arm64/Dockerfile)
+- [sympy__sympy-24066](tasks/sympy__sympy-24066/arm64/Dockerfile)
+- [sympy__sympy-24213](tasks/sympy__sympy-24213/arm64/Dockerfile)
+- [sympy__sympy-24443](tasks/sympy__sympy-24443/arm64/Dockerfile)
 
 ## Choose the Conda source
 
 ### Arm internal mirror
 
-The saved Dockerfiles default to `us-west-2.artifactory.aws.arm.com`.
+The saved ARM64 Dockerfiles default to `us-west-2.artifactory.aws.arm.com`.
 The build examples below override it with `artifactory.arm.com`, the endpoint
 used for our AWS builds. Access requires the appropriate Arm network connection.
 Use another approved reachable mirror hostname if your network requires it.
 
 ### Public conda-forge: for external companies
 
-Make these edits in each ARM64 `Dockerfile` you want to build:
+Make these edits in each `arm64/Dockerfile` you want to build:
 
 1. Remove `ARG ARTIFACTORY_HOST=...` and change the comment to
    `# Install Conda from public conda-forge.`
@@ -157,7 +185,7 @@ docker buildx build \
   --platform linux/arm64 \
   --build-arg ARTIFACTORY_HOST=artifactory.arm.com \
   --tag "sweb.eval.arm64.${task}:latest" \
-  --file "tasks/${task}/Dockerfile" \
+  --file "tasks/${task}/arm64/Dockerfile" \
   --progress plain \
   --load \
   "tasks/${task}"
@@ -184,13 +212,56 @@ stops on the first failure:
       --platform linux/arm64 \
       --build-arg ARTIFACTORY_HOST=artifactory.arm.com \
       --tag "sweb.eval.arm64.${task}:latest" \
-      --file "tasks/${task}/Dockerfile" \
+      --file "tasks/${task}/arm64/Dockerfile" \
       --progress plain \
       --load \
       "tasks/${task}"
   done
 )
 ```
+
+To build the original x86-64 recipe, select both the AMD64 platform and file:
+
+```bash
+task=astropy__astropy-14995
+docker buildx build \
+  --platform linux/amd64 \
+  --tag "sweb.eval.amd64.${task}:latest" \
+  --file "tasks/${task}/amd64/Dockerfile" \
+  --progress plain \
+  --load \
+  "tasks/${task}"
+```
+
+Keep the task root as the build context (the last argument), even though the
+Dockerfile is in a subdirectory. The builder must support the selected platform,
+either natively or through emulation.
+
+### Build helper
+
+After installing this repository into a Python environment with `pip install -e .`
+(see the virtual-environment setup below), the helper selects the platform,
+Dockerfile, local image tag and task context together:
+
+```bash
+python -m dockerfile_gen.build --arch arm64 \
+  --instance_ids astropy__astropy-14995 django__django-16333 \
+  --build-arg ARTIFACTORY_HOST=artifactory.arm.com
+
+python -m dockerfile_gen.build --arch amd64 \
+  --instance_ids astropy__astropy-14995
+
+# Inspect a command without invoking Docker:
+python -m dockerfile_gen.build --arch arm64 \
+  --instance_ids astropy__astropy-14995 --dry-run
+```
+
+`task-image-build` is the equivalent installed command. Reinstall with
+`pip install -e .` if an older installation does not have that entry point.
+The helper requires `--arch arm64` or `--arch amd64`, checks that every requested
+recipe exists before starting, builds sequentially, and stops on failure. It
+loads images locally as `sweb.eval.<arch>.<task_id>:latest`; use `--tag` to override
+the tag for a single task. It builds the saved recipe without regenerating it.
 
 ## Check and use an image
 
@@ -248,6 +319,9 @@ Existing fully pinned snapshots are reused. Missing pins trigger temporary
 resolve/export/rebuild checks before saving the Dockerfile and ARM64 environment.
 Regenerating a Dockerfile restores internal mirror URLs; reapply the public edits
 afterward if needed. There is currently no public-channel generator mode.
-Use `dockerfile-gen-arm64` for ARM64; `dockerfile-gen` generates x86 files.
+Use `dockerfile-gen-arm64` to write `arm64/Dockerfile` and
+`arm64/environment.yml`. `dockerfile-gen` writes `amd64/Dockerfile` and the shared
+`eval.sh`; it does not replace ARM64 recipes. With the ARM64 generator's
+`--output-dir`, outputs use the same `<directory>/<task_id>/<architecture>/` layout.
 See [ARM64.md](ARM64.md) for profiles, task overrides, refresh/relock options,
 validation details, and troubleshooting.

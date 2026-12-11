@@ -212,7 +212,7 @@ def load_cached_environment_yml(instance_id: str) -> str | None:
     """The environment file kept with the task, else the cache for tasks not yet materialized."""
     from .tasks import TASKS_DIR
 
-    task_copy = TASKS_DIR / instance_id / "environment.yml"
+    task_copy = TASKS_DIR / instance_id / "amd64" / "environment.yml"
     if task_copy.is_file():
         return task_copy.read_text()
     owner = instance_id.split("__")[0]
@@ -424,7 +424,7 @@ def load_instances(
 
 
 def regenerate(instance_ids: list[str] | None = None) -> int:
-    """Rewrite Dockerfile and eval.sh for each task, from its task.yaml."""
+    """Rewrite amd64/Dockerfile and shared eval.sh from each task.yaml."""
     from .tasks import load_task, task_dirs, write_generated
 
     wanted = set(instance_ids or [])
@@ -440,7 +440,7 @@ def regenerate(instance_ids: list[str] | None = None) -> int:
 
 def main():
     parser = ArgumentParser(
-        description="Regenerate Dockerfile and eval.sh for SWE-bench tasks"
+        description="Regenerate amd64/Dockerfile and shared eval.sh for SWE-bench tasks"
     )
     parser.add_argument("--instance_ids", nargs="+", default=None)
     args = parser.parse_args()

@@ -44,6 +44,7 @@ def load_task(task_dir: Path) -> dict:
 
 
 def write_generated(task_dir: Path, dockerfile: str, eval_script: str) -> None:
-    """Overwrite the two derived files in place."""
-    _write(task_dir / "Dockerfile", dockerfile)
+    """Write the AMD64 recipe and the shared evaluation script."""
+    (task_dir / "amd64").mkdir(parents=True, exist_ok=True)
+    _write(task_dir / "amd64" / "Dockerfile", dockerfile)
     _write(task_dir / "eval.sh", eval_script)

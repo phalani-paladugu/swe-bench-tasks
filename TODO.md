@@ -5,13 +5,21 @@
 49 of the 225 dev tasks name an image that is not on Docker Hub, so
 those tasks cannot be run even though the dataset publishes them:
 
-```
-swebench images build . -i <instance_id>
-swebench images push . -i <instance_id>
+Use the architecture-aware builder from the repository root after installing
+this package. Set `image` to the intended registry image and tag:
+
+```bash
+task=pvlib__pvlib-python-1031
+image=your-registry/your-image:tag
+python -m dockerfile_gen.build --arch amd64 --instance_ids "$task" --tag "$image"
+docker push "$image"
 ```
 
+The previous `swebench images build` instructions assumed a root-level
+Dockerfile and do not describe this layout.
+
 The dev Dockerfiles are generated from the repo and version specs, not from a
-pinned environment.yml like the test ones, so check a build before pushing it.
+pinned `amd64/environment.yml` like the test ones, so check a build before pushing it.
 
 ### pvlib (6)
 

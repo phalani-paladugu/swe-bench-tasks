@@ -1,5 +1,12 @@
 # Changelog
 
+- **[2026-12-11] Separate task build inputs by architecture**: move recipes and
+  environment snapshots into `amd64/` and `arm64/`, keeping shared benchmark
+  inputs at the task root. Update both generators, the ARM verification pipeline,
+  tests and build documentation. Add `task-image-build` (also available as
+  `python -m dockerfile_gen.build`) with required architecture selection and a
+  dry-run option. Existing Dockerfile contents and dependency pins are preserved.
+
 - **[2026-08-13] Remove future commits reliably when cloning**: the tag prune ran as
   `git tag -l | while read`, and a git call in the loop body ate the piped stdin so it
   stopped after ~29 tags; switched to a `for` loop and added `git gc --prune=now` so

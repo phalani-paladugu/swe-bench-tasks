@@ -140,7 +140,7 @@ def arm_environment(
         name = match[1]
         if pinned:
             if name in X86_ONLY or name.endswith("linux-64"):
-                raise ValueError(f"x86 package in environment.arm64.yml: {name}")
+                raise ValueError(f"x86 package in arm64/environment.yml: {name}")
         else:
             if name in X86_ONLY:
                 continue
@@ -181,14 +181,14 @@ def arm_environment(
 
 def load_native_versions(task_dir: Path, environment: str | None = None) -> dict:
     """Combine a matching shared profile with task-specific native overrides."""
-    source = task_dir / "environment.yml"
+    source = task_dir / "amd64" / "environment.yml"
     reference = (
         yaml.safe_load(source.read_text()) if source.is_file() else {"dependencies": []}
     )
     versions = native_profile(
         reference, yaml.safe_load(environment) if environment is not None else None
     )
-    path = task_dir / "native-versions.arm64.yml"
+    path = task_dir / "arm64" / "native-versions.yml"
     if path.is_file():
         overrides = yaml.safe_load(path.read_text())
         if not isinstance(overrides, dict):
@@ -218,7 +218,7 @@ def load_native_versions(task_dir: Path, environment: str | None = None) -> dict
 
 def relock_native_environment(task_dir: Path, environment: str | None = None) -> str:
     """Rebase native requirements on x86 while preserving ARM application versions."""
-    source = (task_dir / "environment.yml").read_text()
+    source = (task_dir / "amd64" / "environment.yml").read_text()
     converted = yaml.safe_load(
         arm_environment(
             source, native_versions=load_native_versions(task_dir, environment)
@@ -248,8 +248,8 @@ def relock_native_environment(task_dir: Path, environment: str | None = None) ->
 def write_dependencies(
     task_dir: Path, instance: dict, specs: dict, environment: str | None = None
 ) -> str:
-    arm_file = task_dir / "environment.arm64.yml"
-    env_file = arm_file if arm_file.is_file() else task_dir / "environment.yml"
+    arm_file = task_dir / "arm64" / "environment.yml"
+    env_file = arm_file if arm_file.is_file() else task_dir / "amd64" / "environment.yml"
     if environment is not None:
         text = environment
     elif env_file.is_file():
@@ -327,18 +327,21 @@ def write_dockerfile(
     task_dir: Path, dockerfile: str, output_dir: Path | None = None
 ) -> Path:
     directory = output_dir / task_dir.name if output_dir else task_dir
-    directory.mkdir(parents=True, exist_ok=True)
-    archive = directory / "Dockerfile.amd"
-    original = task_dir / "Dockerfile.amd"
-    if not original.is_file():
-        original = task_dir / "Dockerfile"
-    if not archive.exists() and original.is_file():
-        if re.search(r"^FROM .*--platform=linux/arm64", original.read_text(), re.M):
-            raise ValueError(
-                "Original Dockerfile is already ARM64; supply Dockerfile.amd first"
-            )
-        shutil.copyfile(original, archive)
-    destination = directory / "Dockerfile"
+    original = task_dir / "amd64" / "Dockerfile"
+    if original.is_file() and re.search(
+        r"^FROM .*--platform=linux/arm64", original.read_text(), re.M
+    ):
+        raise ValueError("amd64/Dockerfile contains an ARM64 recipe")
+    # Export the reference inputs without replacing an existing AMD64 recipe.
+    if directory.resolve() != task_dir.resolve():
+        for name in ("Dockerfile", "environment.yml"):
+            source = task_dir / "amd64" / name
+            reference = directory / "amd64" / name
+            if source.is_file() and not reference.exists():
+                reference.parent.mkdir(parents=True, exist_ok=True)
+                shutil.copyfile(source, reference)
+    destination = directory / "arm64" / "Dockerfile"
+    destination.parent.mkdir(parents=True, exist_ok=True)
     destination.write_text(dockerfile)
     return destination
 
@@ -352,7 +355,7 @@ def main() -> None:
     parser.add_argument(
         "--output-dir",
         type=Path,
-        help="Write <dir>/<task>/Dockerfile and Dockerfile.amd",
+        help="Write <dir>/<task>/arm64/ outputs and copy the amd64/ build inputs",
     )
     mode = parser.add_mutually_exclusive_group()
     mode.add_argument(
@@ -389,9 +392,9 @@ def main() -> None:
         try:
             task = tasks[task_id]
             directory = args.output_dir / task_id if args.output_dir else task
-            saved = directory / "environment.arm64.yml"
+            saved = directory / "arm64" / "environment.yml"
             if not saved.is_file():
-                saved = task / "environment.arm64.yml"
+                saved = task / "arm64" / "environment.yml"
             environment = saved.read_text() if saved.is_file() else None
             if args.relock_native:
                 environment = relock_native_environment(task, environment)
@@ -409,7 +412,7 @@ def main() -> None:
             dockerfile = generate(task, args.artifactory_host, environment)
             print(write_dockerfile(task, dockerfile, args.output_dir))
             if environment is not None:
-                (directory / "environment.arm64.yml").write_text(environment)
+                (directory / "arm64" / "environment.yml").write_text(environment)
             if args.draft and needs_resolution:
                 print(f"{task_id}: draft only; dependencies have not been frozen")
         except (

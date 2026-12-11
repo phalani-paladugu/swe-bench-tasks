@@ -1,8 +1,8 @@
 # ARM64 task images
 
-Generated ARM64 Dockerfiles live at `tasks/<instance_id>/Dockerfile`. The original
-x86 file is saved as `Dockerfile.amd` before replacement. Each ARM64 file is
-standalone and contains system packages, Conda setup, task dependencies,
+Generated ARM64 Dockerfiles live at `tasks/<instance_id>/arm64/Dockerfile`. The original
+x86 recipe lives at `tasks/<instance_id>/amd64/Dockerfile` and is preserved by
+ARM64 generation. Each ARM64 file is standalone and contains system packages, Conda setup, task dependencies,
 repository checkout, and installation.
 The generator follows the AMD Dockerfiles' layout: one apt package per line,
 indented Conda and pip lists, and line continuations for long bootstrap commands.
@@ -20,7 +20,7 @@ dockerfile-gen-arm64 --instance_ids astropy__astropy-11693
 ```
 
 The default command produces pinned task dependencies. When a fully pinned
-`environment.arm64.yml` is missing, it runs this pipeline:
+`arm64/environment.yml` is missing, it runs this pipeline:
 
 1. Generate a temporary Dockerfile from the task's existing requirements and
    ARM64 conversion rules below.
@@ -36,8 +36,8 @@ The default command produces pinned task dependencies. When a fully pinned
    internal Conda mirror URLs, base commit, removed Git remotes, matching
    Conda/pip exports, requested native version pins, and matching installed
    third-party Python versions.
-6. Only after verification succeeds, save `environment.arm64.yml` and embed it
-   in the final `Dockerfile`, preserving the x86 file as `Dockerfile.amd`.
+6. Only after verification succeeds, save `arm64/environment.yml` and embed it
+   in the final `arm64/Dockerfile`, preserving `amd64/Dockerfile`.
 
 This runs directly from task files; no SWE-bench v4 build is needed. Docker
 Buildx must support ARM64 (natively or through emulation), and the builder must
@@ -57,7 +57,7 @@ dockerfile-gen-arm64 --instance_ids astropy__astropy-6938 --relock-native
 This retains the existing ARM64 Python and application package versions, including
 pip pins, and replaces native requirements with the task's x86 version pins plus
 matching shared-profile substitutions and the explicit exceptions in
-`native-versions.arm64.yml`. Conda may choose different
+`arm64/native-versions.yml`. Conda may choose different
 ARM builds of the retained application versions to satisfy those runtimes.
 ARM-only native dependencies are resolved again instead of carrying forward
 unnecessarily new pins. The command rebuilds and verifies before replacing files.
@@ -79,13 +79,15 @@ dockerfile-gen-arm64 --all --draft --output-dir /tmp/swebench-arm64
 `--output-dir /tmp/swebench-arm64` writes generated files outside the task tree;
 without `--draft`, missing snapshots are still built and verified there.
 `python -m dockerfile_gen.arm64` is equivalent to `dockerfile-gen-arm64`.
-The script writes `Dockerfile` for ARM64 and saves the original x86 file as
-`Dockerfile.amd` once. Later runs preserve that x86 copy. With `--output-dir`,
-the Dockerfiles and any ARM64 snapshot are written under the selected directory,
-and the task tree is unchanged. `eval.sh` and task metadata are unchanged.
+The script writes `arm64/Dockerfile` and preserves `amd64/Dockerfile`. With
+`--output-dir`, it writes `<directory>/<task>/arm64/Dockerfile` and any ARM64
+snapshot to `<directory>/<task>/arm64/environment.yml`, and copies the AMD64
+Dockerfile and available environment snapshot into `<directory>/<task>/amd64/`
+without replacing existing reference files. The task tree is unchanged.
+`eval.sh` and task metadata stay at the task root.
 Unknown task IDs fail before writing anything; batch generation reports failures
 and exits nonzero if any task fails. The original `dockerfile-gen` command still
-generates x86 files; use `dockerfile-gen-arm64` for this workflow.
+writes `amd64/Dockerfile` and shared `eval.sh`; use `dockerfile-gen-arm64` for this workflow.
 
 The functions in [dockerfile_gen/arm64.py](dockerfile_gen/arm64.py) write the base
 image, system dependencies, internal Conda setup, environment, and repository
@@ -97,7 +99,8 @@ The build/export/verify pipeline is in
 Logs and inspection reports are saved to `logs/arm64/<instance_id>/` (ignored by
 Git), or `--logs-dir <directory>`. They include `resolve.Dockerfile`,
 `verify.Dockerfile`, both build logs, `resolve.json`, `verify.json`, and the
-exported `environment.arm64.yml`. Rerunning the same task replaces these logs.
+exported `environment.yml` (the log directory already identifies ARM64).
+Rerunning the same task replaces these logs.
 `native-versions.json` compares x86 versions, requested native pins, and the
 installed ARM64 versions, including the reasons for declared exceptions.
 Temporary image tags are removed on completion; Docker's build cache remains.
@@ -105,11 +108,11 @@ Use `--keep-images` to retain the printed image tags for further tests.
 
 Environment selection is:
 
-1. `environment.arm64.yml`, when present: preserve its version constraints,
+1. `arm64/environment.yml`, when present: preserve its version constraints,
    Conda build identifiers, and pip pins. Fully pinned snapshots are reused;
    partial snapshots trigger resolution. An output-directory snapshot takes
    precedence over the task-directory snapshot.
-2. Otherwise, convert the task's `environment.yml`: keep Python and application
+2. Otherwise, convert the task's `amd64/environment.yml`: keep Python and application
    versions and the pip section, remove Conda build identifiers, remove
    x86/defaults implementation packages such as `_libgcc_mutex` and `numpy-base`,
    change the linker to `ld_impl_linux-aarch64`, and retain native versions using
@@ -131,7 +134,7 @@ their original constraints.
 When relocking an existing ARM snapshot, profile selection uses its retained Python
 version. Task-specific overrides take precedence over a shared profile.
 
-Declare additional exceptions in `tasks/<instance_id>/native-versions.arm64.yml`:
+Declare additional exceptions in `tasks/<instance_id>/arm64/native-versions.yml`:
 
 ```yaml
 libffi:
@@ -179,7 +182,7 @@ sources are unchanged.
 
 An old application version or a platform-specific pip requirement may still be
 unavailable on ARM64. The pipeline reports the failed build; it does not silently
-upgrade application versions. Adjust the task's `environment.arm64.yml` and rerun
+upgrade application versions. Adjust the task's `arm64/environment.yml` and rerun
 with `--refresh-lock`. Exports that still contain unpinned or direct URL/VCS
 requirements are rejected for task-specific handling.
 
@@ -193,15 +196,15 @@ benchmark tests.
 
 | Task | Dockerfile | Validation |
 | --- | --- | --- |
-| `astropy__astropy-6938` | [Dockerfile](tasks/astropy__astropy-6938/Dockerfile) | Resolve/export/rebuild verified: 21 Conda build pins, 41 pip pins, Python 3.6.13; table/FITS smoke checks and all 11 baseline PASS_TO_PASS tests passed |
-| `astropy__astropy-11693` | [Dockerfile](tasks/astropy__astropy-11693/Dockerfile) | Resolve/export/rebuild verified: 30 Conda build pins, 26 pip pins, Python 3.9.21; table/FITS smoke checks and 27 baseline PASS_TO_PASS tests passed with the warning filter below |
-| `astropy__astropy-13236` | [Dockerfile](tasks/astropy__astropy-13236/Dockerfile) | Resolve/export/rebuild verified: 31 Conda build pins, 26 pip pins, Python 3.9.23; table/FITS smoke checks passed; original table tests matched the previous image's results, including two existing failures |
-| `astropy__astropy-14309` | [Dockerfile](tasks/astropy__astropy-14309/Dockerfile) | Resolve/export/rebuild verified: 30 Conda build pins, 26 pip pins, Python 3.9.20; table/FITS smoke checks and all 141 baseline PASS_TO_PASS tests passed |
-| `django__django-13112` | [Dockerfile](tasks/django__django-13112/Dockerfile) | Resolve/export/rebuild verified: 22 Conda build pins, 42 pip pins, Python 3.6.13; database/import smoke checks and all 63 original migration-state tests passed |
-| `django__django-14855` | [Dockerfile](tasks/django__django-14855/Dockerfile) | Resolve/export/rebuild verified: 30 Conda build pins, 50 pip pins, Python 3.8.20; database/import smoke checks and all 13 original read-only admin tests passed |
-| `django__django-15104` | [Dockerfile](tasks/django__django-15104/Dockerfile) | Resolve/export/rebuild verified: 31 Conda build pins, 57 pip pins, Python 3.9.20; database/import smoke checks and all 138 original migration-autodetector tests passed |
-| `django__django-16527` | [Dockerfile](tasks/django__django-16527/Dockerfile) | Resolve/export/rebuild verified: 32 Conda build pins, 53 pip pins, Python 3.11.10; database/import smoke checks and all 6 original admin template-tag tests passed |
-| `sympy__sympy-16450` | [Dockerfile](tasks/sympy__sympy-16450/Dockerfile) | Resolve/export/rebuild verified: 36 Conda build pins, 1 pip pin, Python 3.9.21; symbolic-math smoke checks passed; original simplify tests: 41 passed, 2 expected failures |
+| `astropy__astropy-6938` | [Dockerfile](tasks/astropy__astropy-6938/arm64/Dockerfile) | Resolve/export/rebuild verified: 21 Conda build pins, 41 pip pins, Python 3.6.13; table/FITS smoke checks and all 11 baseline PASS_TO_PASS tests passed |
+| `astropy__astropy-11693` | [Dockerfile](tasks/astropy__astropy-11693/arm64/Dockerfile) | Resolve/export/rebuild verified: 30 Conda build pins, 26 pip pins, Python 3.9.21; table/FITS smoke checks and 27 baseline PASS_TO_PASS tests passed with the warning filter below |
+| `astropy__astropy-13236` | [Dockerfile](tasks/astropy__astropy-13236/arm64/Dockerfile) | Resolve/export/rebuild verified: 31 Conda build pins, 26 pip pins, Python 3.9.23; table/FITS smoke checks passed; original table tests matched the previous image's results, including two existing failures |
+| `astropy__astropy-14309` | [Dockerfile](tasks/astropy__astropy-14309/arm64/Dockerfile) | Resolve/export/rebuild verified: 30 Conda build pins, 26 pip pins, Python 3.9.20; table/FITS smoke checks and all 141 baseline PASS_TO_PASS tests passed |
+| `django__django-13112` | [Dockerfile](tasks/django__django-13112/arm64/Dockerfile) | Resolve/export/rebuild verified: 22 Conda build pins, 42 pip pins, Python 3.6.13; database/import smoke checks and all 63 original migration-state tests passed |
+| `django__django-14855` | [Dockerfile](tasks/django__django-14855/arm64/Dockerfile) | Resolve/export/rebuild verified: 30 Conda build pins, 50 pip pins, Python 3.8.20; database/import smoke checks and all 13 original read-only admin tests passed |
+| `django__django-15104` | [Dockerfile](tasks/django__django-15104/arm64/Dockerfile) | Resolve/export/rebuild verified: 31 Conda build pins, 57 pip pins, Python 3.9.20; database/import smoke checks and all 138 original migration-autodetector tests passed |
+| `django__django-16527` | [Dockerfile](tasks/django__django-16527/arm64/Dockerfile) | Resolve/export/rebuild verified: 32 Conda build pins, 53 pip pins, Python 3.11.10; database/import smoke checks and all 6 original admin template-tag tests passed |
+| `sympy__sympy-16450` | [Dockerfile](tasks/sympy__sympy-16450/arm64/Dockerfile) | Resolve/export/rebuild verified: 36 Conda build pins, 1 pip pin, Python 3.9.21; symbolic-math smoke checks passed; original simplify tests: 41 passed, 2 expected failures |
 
 Astropy 11693's unmodified offline baseline run passed 26 tests and failed one
 because the bundled leap-second data is expired. All 27 passed when rerun with
@@ -221,7 +224,7 @@ Full benchmark evaluation has not been run for these ARM64 images.
 
 ## Build an image
 
-Run from the repository root:
+Run from the repository root. Keep the task root as the build context:
 
 ```bash
 docker buildx build \
@@ -229,9 +232,19 @@ docker buildx build \
   --load \
   --progress plain \
   --tag sweb.eval.arm64.astropy__astropy-13236:latest \
-  --file tasks/astropy__astropy-13236/Dockerfile \
+  --file tasks/astropy__astropy-13236/arm64/Dockerfile \
   tasks/astropy__astropy-13236
 ```
+
+The architecture-aware helper is an equivalent entry point:
+
+```bash
+python -m dockerfile_gen.build --arch arm64 --instance_ids astropy__astropy-13236
+```
+
+Use `--arch amd64` to build the original x86-64 recipe. The helper rejects a
+missing architecture recipe instead of choosing another file. See
+[README.md](README.md#build-images) for batch builds, mirror arguments and dry runs.
 
 The Astropy Dockerfile uses Arm's internal Conda mirror. The default host is
 `us-west-2.artifactory.aws.arm.com`; select another reachable regional mirror
@@ -241,7 +254,7 @@ mirror, GitHub, PyPI, and Ubuntu package repositories.
 Astropy 13236 retains Python 3.9.23 and the successful ARM64 build's 28 third-party
 Python distribution versions, including coverage 7.10.7. Its native runtime
 versions now follow x86 where compatible, with exceptions documented in
-`native-versions.arm64.yml`. The snapshot freezes 31 Conda version/build pins
+`arm64/native-versions.yml`. The snapshot freezes 31 Conda version/build pins
 and 26 pip pins. Astropy is installed from commit
 `6ed769d58d89380ebaa1ef52b300691eefda8928`.
 
@@ -267,8 +280,8 @@ ARM64 image for evaluation requires separate harness configuration.
 
 Run `dockerfile-gen-arm64 --instance_ids <task_id>` to build, freeze, and verify
 the task. If exact x86 native versions cannot be resolved, record compatible
-exceptions in `native-versions.arm64.yml` and rerun. Commit its `Dockerfile`,
-`Dockerfile.amd`, `environment.arm64.yml`, and any native overrides. Update the
+exceptions in `arm64/native-versions.yml` and rerun. Commit its `arm64/Dockerfile`,
+`amd64/Dockerfile`, `arm64/environment.yml`, and any native overrides. Update the
 table above with the task and the checks
 completed. Shared files such as
 `eval.sh`, patches, and task metadata remain available in the same task folder.
@@ -297,7 +310,7 @@ are in `logs/arm64/native-pins/<instance_id>/` (ignored by Git).
 See the table above for baseline test results and their limitations.
 
 Astropy 14309 initially failed to resolve exact x86 native versions. Its
-`native-versions.arm64.yml` now records compatible alternatives, including
+`arm64/native-versions.yml` now records compatible alternatives, including
 OpenSSL 3.3.2, SQLite 3.46.1, and GCC runtimes 13.3.0 for ARM64 Python 3.9.20.
 The complete resolve/export/rebuild pipeline passed, retaining the x86 Python,
 pip, wheel, and pip-package versions. Both images matched all 30 Conda build pins,

@@ -16,6 +16,7 @@ dependencies = [
 [project.scripts]
 dockerfile-gen = "dockerfile_gen:main"
 dockerfile-gen-arm64 = "dockerfile_gen.arm64:main"
+task-image-build = "dockerfile_gen.build:main"
 
 [tool.setuptools.packages.find]
 include = ["dockerfile_gen*"]

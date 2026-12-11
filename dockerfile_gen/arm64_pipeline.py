@@ -163,10 +163,10 @@ def third_party(report: dict) -> dict:
 
 def check_native_versions(task_dir: Path, environment: str | None, frozen: str) -> list:
     """Check requested native pins and explain version differences from x86."""
-    source = task_dir / "environment.yml"
+    source = task_dir / "amd64" / "environment.yml"
     x86 = source.read_text() if source.is_file() else "dependencies: []"
     if environment is None:
-        saved = task_dir / "environment.arm64.yml"
+        saved = task_dir / "arm64" / "environment.yml"
         environment = saved.read_text() if saved.is_file() else None
     overrides = load_native_versions(task_dir, environment)
     if environment is None:
@@ -239,7 +239,7 @@ def resolve_environment(
         (log_dir / "native-versions.json").write_text(
             json.dumps(comparison, indent=2) + "\n"
         )
-        (log_dir / "environment.arm64.yml").write_text(frozen)
+        (log_dir / "environment.yml").write_text(frozen)
         build_image(
             task_dir,
             generate(task_dir, mirror_host, frozen),
