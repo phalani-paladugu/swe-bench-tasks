@@ -17,6 +17,7 @@ from .tasks import task_dirs
 from .utils import generate_heredoc_delimiter, make_heredoc_run_command
 
 DEFAULT_MIRROR = "us-west-2.artifactory.aws.arm.com"
+PUBLIC_CONDA_FORGE = "https://conda.anaconda.org/conda-forge"
 SYSTEM_PACKAGES = """wget git build-essential libffi-dev libtiff-dev python3
 python3-pip python-is-python3 jq curl ca-certificates bzip2 locales locales-all
 tzdata""".split()
@@ -66,26 +67,42 @@ def write_system_dependencies() -> str:
     )
 
 
-def write_conda(mirror_host: str = DEFAULT_MIRROR) -> str:
-    if not re.fullmatch(r"[A-Za-z0-9](?:[A-Za-z0-9.-]*[A-Za-z0-9])?", mirror_host):
-        raise ValueError("Artifactory host must be a hostname without a scheme or path")
-    return f"""# Install Conda from the internal mirror.
-ARG ARTIFACTORY_HOST={mirror_host}
+def write_conda(
+    mirror_host: str = DEFAULT_MIRROR, *, conda_source: str = "internal"
+) -> str:
+    if conda_source == "public":
+        header = "# Install Conda from public conda-forge."
+        condarc = f"""channel_alias: https://conda.anaconda.org
+default_channels:
+  - {PUBLIC_CONDA_FORGE}
+channels:
+  - conda-forge
+channel_priority: strict"""
+        package_base = PUBLIC_CONDA_FORGE
+    elif conda_source == "internal":
+        if not re.fullmatch(r"[A-Za-z0-9](?:[A-Za-z0-9.-]*[A-Za-z0-9])?", mirror_host):
+            raise ValueError("Artifactory host must be a hostname without a scheme or path")
+        header = f"# Install Conda from the internal mirror.\nARG ARTIFACTORY_HOST={mirror_host}"
+        condarc = """channel_alias: https://${ARTIFACTORY_HOST}/artifactory/api/conda/
+default_channels:
+  - conda-forge
+channels:
+  - defaults"""
+        package_base = "https://${ARTIFACTORY_HOST}/artifactory/conda-forge"
+    else:
+        raise ValueError(f"Unknown Conda source: {conda_source}")
+    return f"""{header}
 ENV CONDARC=/etc/conda/condarc
 
 RUN <<'BOOTSTRAP_CONDA'
 set -eu
 mkdir -p /etc/conda /tmp/swebench-micromamba
 cat > /etc/conda/condarc <<CONDARC_CONFIG
-channel_alias: https://${{ARTIFACTORY_HOST}}/artifactory/api/conda/
-default_channels:
-  - conda-forge
-channels:
-  - defaults
+{condarc}
 CONDARC_CONFIG
 
 curl -fSL --retry 3 \\
-    "https://${{ARTIFACTORY_HOST}}/artifactory/conda-forge/linux-aarch64/micromamba-2.1.0-0.tar.bz2" \\
+    "{package_base}/linux-aarch64/micromamba-2.1.0-0.tar.bz2" \\
     -o /tmp/swebench-micromamba/micromamba.tar.bz2
 tar -xjf /tmp/swebench-micromamba/micromamba.tar.bz2 \\
     -C /tmp/swebench-micromamba bin/micromamba
@@ -305,7 +322,11 @@ def write_repo_setup(instance: dict, specs: dict) -> str:
 
 
 def generate(
-    task_dir: Path, mirror_host: str = DEFAULT_MIRROR, environment: str | None = None
+    task_dir: Path,
+    mirror_host: str = DEFAULT_MIRROR,
+    environment: str | None = None,
+    *,
+    conda_source: str = "internal",
 ) -> str:
     instance = yaml.safe_load((task_dir / "task.yaml").read_text())
     specs = MAP_REPO_VERSION_TO_SPECS[instance["repo"]][instance["version"]]
@@ -313,7 +334,7 @@ def generate(
         [
             write_base_image(),
             write_system_dependencies(),
-            write_conda(mirror_host),
+            write_conda(mirror_host, conda_source=conda_source),
             write_dependencies(task_dir, instance, specs, environment),
             'RUN echo "source /opt/miniconda3/etc/profile.d/conda.sh && conda activate testbed" > /root/.bashrc\n',
             write_repo_setup(instance, specs),
@@ -351,7 +372,17 @@ def main() -> None:
     selection = parser.add_mutually_exclusive_group(required=True)
     selection.add_argument("--instance_ids", nargs="+", help="Task IDs to generate")
     selection.add_argument("--all", action="store_true", help="Generate every task")
-    parser.add_argument("--artifactory-host", default=DEFAULT_MIRROR)
+    parser.add_argument(
+        "--conda-source",
+        choices=("internal", "public"),
+        default="internal",
+        help="Conda package source (default: internal)",
+    )
+    parser.add_argument(
+        "--artifactory-host",
+        default=DEFAULT_MIRROR,
+        help="Mirror hostname for --conda-source internal; ignored in public mode",
+    )
     parser.add_argument(
         "--output-dir",
         type=Path,
@@ -408,8 +439,11 @@ def main() -> None:
                     args.logs_dir,
                     environment=environment,
                     keep_images=args.keep_images,
+                    conda_source=args.conda_source,
                 )
-            dockerfile = generate(task, args.artifactory_host, environment)
+            dockerfile = generate(
+                task, args.artifactory_host, environment, conda_source=args.conda_source
+            )
             print(write_dockerfile(task, dockerfile, args.output_dir))
             if environment is not None:
                 (directory / "arm64" / "environment.yml").write_text(environment)

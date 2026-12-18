@@ -19,6 +19,22 @@ pip install -e .
 dockerfile-gen-arm64 --instance_ids astropy__astropy-11693
 ```
 
+The default Conda source is Arm's internal mirror. To generate and verify using
+public conda-forge:
+
+```bash
+dockerfile-gen-arm64 --instance_ids astropy__astropy-14309 \
+  --conda-source public --refresh-lock --output-dir /tmp/swebench-public-arm64
+```
+
+`--conda-source` selects `internal` or `public` for both builds and their
+package-source checks. Public mode downloads the pinned micromamba bootstrap
+from conda-forge, maps both `defaults` and `conda-forge` to the public channel,
+and enables strict channel priority. `--artifactory-host` only affects internal
+mode. Select the source on each run; the environment snapshot does not store it.
+Changing sources does not change the dependency pins or require editing
+`arm64/native-versions.yml`.
+
 The default command produces pinned task dependencies. When a fully pinned
 `arm64/environment.yml` is missing, it runs this pipeline:
 
@@ -33,7 +49,7 @@ The default command produces pinned task dependencies. When a fully pinned
    them from Conda's export, such as the native and Python `tzdata` packages.
 4. Generate and build a second Dockerfile containing those exact pins.
 5. Inspect both images without network access. Check ARM64 architecture,
-   internal Conda mirror URLs, base commit, removed Git remotes, matching
+   URLs from the selected Conda source, base commit, removed Git remotes, matching
    Conda/pip exports, requested native version pins, and matching installed
    third-party Python versions.
 6. Only after verification succeeds, save `arm64/environment.yml` and embed it
@@ -41,7 +57,7 @@ The default command produces pinned task dependencies. When a fully pinned
 
 This runs directly from task files; no SWE-bench v4 build is needed. Docker
 Buildx must support ARM64 (natively or through emulation), and the builder must
-reach the internal mirror, GitHub, PyPI, and Ubuntu repositories.
+reach the selected Conda source, GitHub, PyPI, and Ubuntu repositories.
 
 Later runs reuse a fully pinned ARM64 snapshot without building. Use
 `--refresh-lock` to rebuild and verify it again. This respects the snapshot's
@@ -90,7 +106,7 @@ and exits nonzero if any task fails. The original `dockerfile-gen` command still
 writes `amd64/Dockerfile` and shared `eval.sh`; use `dockerfile-gen-arm64` for this workflow.
 
 The functions in [dockerfile_gen/arm64.py](dockerfile_gen/arm64.py) write the base
-image, system dependencies, internal Conda setup, environment, and repository
+image, system dependencies, Conda setup, environment, and repository
 setup. Repository-specific pre-install commands, installation commands, and
 trailing Dockerfile instructions reuse the existing generator.
 The build/export/verify pipeline is in
@@ -176,9 +192,11 @@ lets legacy source packages prepare their metadata with the required setuptools
 version. Both the initial build and the rebuild from exported pins use this
 sequence; Python and application package versions are preserved.
 
-Conda channels are directed to the internal conda-forge mirror. Use
-`--artifactory-host <hostname>` to change the generated default. Pip package
-sources are unchanged.
+Conda channels use the internal conda-forge mirror by default. Use
+`--artifactory-host <hostname>` to change that mirror, or `--conda-source public`
+to use `https://conda.anaconda.org/conda-forge`. Pip package sources are unchanged.
+Use `--refresh-lock` to verify existing pins against the selected source; a normal
+run reuses fully pinned snapshots without building.
 
 An old application version or a platform-specific pip requirement may still be
 unavailable on ARM64. The pipeline reports the failed build; it does not silently
@@ -191,6 +209,54 @@ It does not pin the Ubuntu image digest, apt package versions, the bootstrap
 Conda environment, isolated pip build environments, or pip wheel hashes.
 Verification checks the environment and checkout; it does not run the full
 benchmark tests.
+
+## Manually switch an existing Dockerfile to public conda-forge
+
+Prefer `dockerfile-gen-arm64 --conda-source public` for automated conversion,
+as shown in the [README](README.md#switch-to-public-conda-forge-optional).
+To convert a saved ARM64 Dockerfile without installing the generator:
+
+1. Remove `ARG ARTIFACTORY_HOST=...` and change the comment to
+   `# Install Conda from public conda-forge.`
+2. Inside `BOOTSTRAP_CONDA`, replace the Conda configuration with:
+
+   ```dockerfile
+   cat > /etc/conda/condarc <<CONDARC_CONFIG
+   channel_alias: https://conda.anaconda.org
+   default_channels:
+     - https://conda.anaconda.org/conda-forge
+   channels:
+     - conda-forge
+   channel_priority: strict
+   CONDARC_CONFIG
+   ```
+
+3. Replace the micromamba download command with:
+
+   ```dockerfile
+   curl -fSL --retry 3 \
+       "https://conda.anaconda.org/conda-forge/linux-aarch64/micromamba-2.1.0-0.tar.bz2" \
+       -o /tmp/swebench-micromamba/micromamba.tar.bz2
+   ```
+
+4. Omit `--build-arg ARTIFACTORY_HOST=...` when building the public recipe.
+
+These manual edits preserve the existing ARM64 dependency versions and Conda
+build identifiers: they change where the same packages are downloaded, not which
+versions are requested. An existing environment does not need new dependency
+choices solely to switch sources; building from public conda-forge still needs
+verification. This guidance does not apply to first-time ARM64 generation, where
+the snapshot must be created.
+
+Changing only `ARTIFACTORY_HOST` to `conda.anaconda.org` leaves the
+Artifactory-specific `/artifactory/` URL paths in place. Public conda-forge uses
+`https://conda.anaconda.org/conda-forge/...` instead. The `--conda-source public`
+option handles this difference automatically.
+
+On 2026-11-03, all **514 distinct Conda name/version/build pins across 34 ARM64
+Dockerfiles** were found in public conda-forge's `linux-aarch64` or `noarch`
+indexes. This checked package availability, not a full public-channel rebuild or
+the separate pip dependencies. See the [Conda channel configuration reference](https://docs.conda.io/projects/conda/en/latest/configuration.html).
 
 ## Available tasks
 
@@ -244,7 +310,7 @@ python -m dockerfile_gen.build --arch arm64 --instance_ids astropy__astropy-1323
 
 Use `--arch amd64` to build the original x86-64 recipe. The helper rejects a
 missing architecture recipe instead of choosing another file. See
-[README.md](README.md#build-images) for batch builds, mirror arguments and dry runs.
+[README.md](README.md#use-an-existing-arm64-dockerfile) for ARM64 build and Conda source options.
 
 The Astropy Dockerfile uses Arm's internal Conda mirror. The default host is
 `us-west-2.artifactory.aws.arm.com`; select another reachable regional mirror

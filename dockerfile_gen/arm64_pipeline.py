@@ -9,7 +9,13 @@ from pathlib import Path
 
 import yaml
 
-from .arm64 import NATIVE_RUNTIME, arm_environment, generate, load_native_versions
+from .arm64 import (
+    NATIVE_RUNTIME,
+    PUBLIC_CONDA_FORGE,
+    arm_environment,
+    generate,
+    load_native_versions,
+)
 
 
 def is_fully_pinned(text: str) -> bool:
@@ -37,7 +43,15 @@ def is_fully_pinned(text: str) -> bool:
     return has_python
 
 
-def frozen_environment(report: dict, mirror_host: str, base_commit: str) -> str:
+def frozen_environment(
+    report: dict, mirror_host: str, base_commit: str, *, conda_source: str = "internal"
+) -> str:
+    if conda_source == "public":
+        package_prefix = f"{PUBLIC_CONDA_FORGE}/"
+    elif conda_source == "internal":
+        package_prefix = f"https://{mirror_host}/artifactory/"
+    else:
+        raise ValueError(f"Unknown Conda source: {conda_source}")
     if report["architecture"] != "aarch64":
         raise ValueError("Resolved image is not ARM64")
     if report["base_commit"] != base_commit or report["git_remotes"]:
@@ -54,9 +68,9 @@ def frozen_environment(report: dict, mirror_host: str, base_commit: str) -> str:
         record = report["conda_records"][name]
         if record["subdir"] not in {"linux-aarch64", "noarch"}:
             raise ValueError(f"Non-ARM64 Conda package: {name}")
-        if not (record["url"] or "").startswith(f"https://{mirror_host}/artifactory/"):
+        if not (record["url"] or "").startswith(package_prefix):
             raise ValueError(
-                f"Conda package did not come from the internal mirror: {name}"
+                f"Conda package did not come from the selected {conda_source} source: {name}"
             )
         return f"{name}={record['version']}={record['build']}"
 
@@ -216,6 +230,7 @@ def resolve_environment(
     *,
     environment: str | None = None,
     keep_images: bool = False,
+    conda_source: str = "internal",
 ) -> str:
     log_dir = (logs_dir / task_dir.name).resolve()
     log_dir.mkdir(parents=True, exist_ok=True)
@@ -228,13 +243,15 @@ def resolve_environment(
     try:
         build_image(
             task_dir,
-            generate(task_dir, mirror_host, environment),
+            generate(task_dir, mirror_host, environment, conda_source=conda_source),
             images[0],
             log_dir,
             "resolve",
         )
         resolved = inspect_image(images[0], log_dir, "resolve")
-        frozen = frozen_environment(resolved, mirror_host, base_commit)
+        frozen = frozen_environment(
+            resolved, mirror_host, base_commit, conda_source=conda_source
+        )
         comparison = check_native_versions(task_dir, environment, frozen)
         (log_dir / "native-versions.json").write_text(
             json.dumps(comparison, indent=2) + "\n"
@@ -242,14 +259,16 @@ def resolve_environment(
         (log_dir / "environment.yml").write_text(frozen)
         build_image(
             task_dir,
-            generate(task_dir, mirror_host, frozen),
+            generate(task_dir, mirror_host, frozen, conda_source=conda_source),
             images[1],
             log_dir,
             "verify",
         )
         verified = inspect_image(images[1], log_dir, "verify")
         if yaml.safe_load(frozen) != yaml.safe_load(
-            frozen_environment(verified, mirror_host, base_commit)
+            frozen_environment(
+                verified, mirror_host, base_commit, conda_source=conda_source
+            )
         ):
             raise ValueError(
                 f"Rebuilt Conda/pip pins changed; compare reports in {log_dir}"
